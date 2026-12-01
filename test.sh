@@ -17,3 +17,10 @@ int main(void) {
 EOF
 cc -I"$tmp/sysroot/usr/include" "$tmp/event.c" -L"$tmp/sysroot/usr/lib" -luv -o "$tmp/event"
 LD_LIBRARY_PATH="$tmp/sysroot/usr/lib" "$tmp/event" | grep -Fx 1.51.0
+
+printf corrupt > "$tmp/wrong.tar.gz"
+if LIBUV_ARCHIVE="$tmp/wrong.tar.gz" ./run.sh "$tmp/corrupt-stage"; then
+  echo "modified source archive was accepted" >&2
+  exit 1
+fi
+test ! -e "$tmp/corrupt-stage"
